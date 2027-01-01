@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Vditor from "vditor";
 import { Image } from "antd";
 import { Browser } from "@wailsio/runtime";
@@ -11,6 +11,8 @@ function MarkdownEditor(props: any) {
 
   const [vd, setVd] = useState<Vditor>();
   const [previewSrc, setPreviewSrc] = useState<string>();
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
 
   useEffect(() => {
     const vditor = new Vditor("vditor", {
@@ -51,6 +53,7 @@ function MarkdownEditor(props: any) {
             const url = await UploadImage(file.name, Array.from(bytes) as any);
 
             vditor.insertValue(`![${file.name || "image"}](${url})\n`);
+            onChangeRef.current?.(vditor.getValue());
           } catch (err) {
             return "图片上传失败" as any;
           }
@@ -98,7 +101,7 @@ function MarkdownEditor(props: any) {
         },
       ],
       input: (value) => {
-        onChange?.(value)
+        onChangeRef.current?.(value);
       }
     });
 

@@ -1,7 +1,7 @@
 import { Button, Flex, message, Popconfirm } from "antd";
 import { useEffect, useState } from "react";
 import styles from "./index.module.less";
-import { DeleteFilled, HolderOutlined, PlusSquareOutlined } from "@ant-design/icons";
+import { DeleteFilled, HolderOutlined, PlusSquareOutlined, RightOutlined } from "@ant-design/icons";
 import { TaskExtend } from "../../../../../bindings/api/services";
 import { useTaskExtendContext } from "../../contexts/TaskExtendContext";
 import Task from "../Task";
@@ -21,6 +21,12 @@ function TaskGroup(props: any) {
   const isDefaultGroup = name === "默认任务组";
 
   const [newTaskId, setNewTaskId] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+
+  // 切换日期时重置折叠状态，避免继承的相同分组 ID 跨日期残留折叠态
+  useEffect(() => {
+    setCollapsed(false);
+  }, [selectedDate]);
 
   // 分组自身可拖（外层 DragDropProvider 在 TaskPanel）
   const { ref: groupRef, isDragging } = useSortable({
@@ -143,16 +149,46 @@ function TaskGroup(props: any) {
     );
   };
 
+  const handleToggleCollapse = () => {
+    setNewTaskId(null);
+    setCollapsed((prev) => !prev);
+  };
+
+  const completedCount = tasks.filter((t) => t.isCompleted).length;
+
   return (
     <div
       ref={groupRef as any}
       className={classNames(styles.taskGroup, { [styles.dragging]: isDragging })}
     >
-      <Flex gap={8} align="center" justify="space-between" className={styles.taskGroupName}>
+      <Flex
+        gap={8}
+        align="center"
+        justify="space-between"
+        className={classNames(styles.taskGroupName, {
+          [styles.taskGroupNameCollapsed]: collapsed,
+        })}
+      >
         <Flex gap={4} align="center" className={styles.editableText}>
           {!isDefaultGroup && (
             <HolderOutlined className={styles.dragHandle} />
           )}
+          <Button
+            type="text"
+            size="small"
+            className={styles.collapseButton}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "展开任务组" : "折叠任务组"}
+            title={collapsed ? "展开任务组" : "折叠任务组"}
+            icon={
+              <RightOutlined
+                className={classNames(styles.collapseIcon, {
+                  [styles.collapseIconExpanded]: !collapsed,
+                })}
+              />
+            }
+            onClick={handleToggleCollapse}
+          />
           <EditableText
             value={name}
             onChange={handleUpdateTaskGroup}
@@ -160,48 +196,59 @@ function TaskGroup(props: any) {
             defaultEditing={defaultEditing}
           />
         </Flex>
-        {!isDefaultGroup && (
-          <Popconfirm
-            title="确认删除该分组？"
-            description="分组下的所有任务也将一并删除"
-            okText="删除"
-            cancelText="取消"
-            okButtonProps={{ danger: true }}
-            onConfirm={handleDeleteTaskGroup}
-          >
-            <Button
-              danger
-              type="text"
-              icon={<DeleteFilled />}
-            />
-          </Popconfirm>
-        )}
-      </Flex>
-      <DragDropProvider onDragEnd={handleTaskDragEnd}>
-        <Flex vertical={true} gap={8}>
-          {Array.isArray(tasks) &&
-            tasks.map((task: any, index: number) => (
-              <Task
-                key={task.id}
-                task={task}
-                taskGroupId={id}
-                taskIndex={index}
-                defaultEditing={task.id === newTaskId}
-                onRefresh={onRefresh}
-                onCompleteChange={(checked) =>
-                  handleTaskCompleteChange(task.id, checked)
-                }
+        <Flex gap={4} align="center">
+          {collapsed && (
+            <span className={styles.taskCount}>
+              {completedCount}/{tasks.length}
+            </span>
+          )}
+          {!isDefaultGroup && (
+            <Popconfirm
+              title="确认删除该分组？"
+              description="分组下的所有任务也将一并删除"
+              okText="删除"
+              cancelText="取消"
+              okButtonProps={{ danger: true }}
+              onConfirm={handleDeleteTaskGroup}
+            >
+              <Button
+                danger
+                type="text"
+                icon={<DeleteFilled />}
               />
-            ))}
+            </Popconfirm>
+          )}
         </Flex>
-      </DragDropProvider>
-      <Button
-        className={styles.addTaskButton}
-        icon={<PlusSquareOutlined />}
-        onClick={handleAddTask}
-      >
-        新增任务
-      </Button>
+      </Flex>
+      {!collapsed && (
+        <>
+          <DragDropProvider onDragEnd={handleTaskDragEnd}>
+            <Flex vertical={true} gap={8}>
+              {Array.isArray(tasks) &&
+                tasks.map((task: any, index: number) => (
+                  <Task
+                    key={task.id}
+                    task={task}
+                    taskGroupId={id}
+                    taskIndex={index}
+                    defaultEditing={task.id === newTaskId}
+                    onRefresh={onRefresh}
+                    onCompleteChange={(checked) =>
+                      handleTaskCompleteChange(task.id, checked)
+                    }
+                  />
+                ))}
+            </Flex>
+          </DragDropProvider>
+          <Button
+            className={styles.addTaskButton}
+            icon={<PlusSquareOutlined />}
+            onClick={handleAddTask}
+          >
+            新增任务
+          </Button>
+        </>
+      )}
     </div>
   );
 }

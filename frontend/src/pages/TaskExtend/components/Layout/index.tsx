@@ -14,6 +14,7 @@ import {
 } from "../../../../biz/taskConfig";
 import { runStartupAutoExtend } from "../../../../biz/startupAutoExtend";
 import { todayStr } from "../../../../biz/extendSource";
+import { subscribeAppBeforeClose } from "../../../../biz/beforeClose";
 
 function Layout(props: any) {
   const { children } = props;
@@ -54,6 +55,8 @@ function Layout(props: any) {
     const offConfigChanged = Events.On(CONFIG_CHANGED_EVENT, () => {
       loadTaskConfig(true).then(() => getTaskList());
     });
+    // 监听后端关闭前握手事件，等待未保存内容落盘后再通知后端放行关闭
+    const offBeforeClose = subscribeAppBeforeClose();
     // 切回主窗口时兜底重拉（覆盖事件未达的场景）
     const onWindowActive = () => {
       loadTaskConfig(true).then(() => getTaskList());
@@ -67,6 +70,7 @@ function Layout(props: any) {
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       offConfigChanged?.();
+      offBeforeClose?.();
       window.removeEventListener("focus", onWindowActive);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
