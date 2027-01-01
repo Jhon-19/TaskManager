@@ -274,8 +274,19 @@ function Task(props: any) {
         open={detailDrawerVisible}
         onClose={handleDetailClose}
         destroyOnHidden
+        styles={{
+          body: {
+            padding: 0,
+            // 允许 Vditor 工具栏向上的 tooltip 越过 body 顶部完整显示，不被 Header 区域裁切遮挡
+            overflow: "visible",
+          },
+        }}
       >
-        <MarkdownEditor value={detailValue} onChange={handleDetailChange} />
+        <MarkdownEditor
+          className={styles.detailEditor}
+          value={detailValue}
+          onChange={handleDetailChange}
+        />
       </Drawer>
     </>
   );
