@@ -12,11 +12,9 @@ import {
   LoadingOutlined,
 } from "@ant-design/icons";
 import { useEffect, useRef, useState } from "react";
-import { Events } from "@wailsio/runtime";
 import { useSortable } from "@dnd-kit/react/sortable";
 import classNames from "classnames";
 import MarkdownEditor from "@/components/MarkdownEditor";
-import { registerBeforeCloseHandler } from "../../../../biz/beforeClose";
 
 const DETAIL_AUTO_SAVE_DELAY_MS = 500;
 
@@ -210,51 +208,12 @@ function Task(props: TaskProps) {
     setDetailDrawerVisible(false);
   };
 
-  // 详情抽屉打开期间监听应用/窗口关闭、失焦与隐藏事件，自动刷盘未保存内容
+  // 组件卸载时清理未触发的自动保存定时器
   useEffect(() => {
-    if (!detailDrawerVisible) return;
-
-    const flushOnHideOrClose = () => {
-      void flushDetailSaveRef.current({ silent: true, refresh: false });
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        flushOnHideOrClose();
-      }
-    };
-
-    window.addEventListener("beforeunload", flushOnHideOrClose);
-    window.addEventListener("pagehide", flushOnHideOrClose);
-    window.addEventListener("blur", flushOnHideOrClose);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    const unregisterBeforeClose = registerBeforeCloseHandler(() =>
-      flushDetailSaveRef.current({ silent: true, refresh: false })
-    );
-
-    const offEvents = [
-      Events.On(Events.Types.Common.WindowClosing, flushOnHideOrClose),
-      Events.On(Events.Types.Common.WindowLostFocus, flushOnHideOrClose),
-      Events.On(Events.Types.Mac.WindowShouldClose, flushOnHideOrClose),
-      Events.On(Events.Types.Mac.WindowWillClose, flushOnHideOrClose),
-      Events.On(Events.Types.Mac.ApplicationWillTerminate, flushOnHideOrClose),
-      Events.On(Events.Types.Windows.WindowClosing, flushOnHideOrClose),
-      Events.On(Events.Types.Linux.WindowDeleteEvent, flushOnHideOrClose),
-    ];
-
     return () => {
-      unregisterBeforeClose();
-      window.removeEventListener("beforeunload", flushOnHideOrClose);
-      window.removeEventListener("pagehide", flushOnHideOrClose);
-      window.removeEventListener("blur", flushOnHideOrClose);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      offEvents.forEach((off) => off?.());
       clearAutoSaveTimer();
-      // 兜底：若组件在抽屉打开期间被卸载（如切换路由），保存未提交内容
-      void flushDetailSaveRef.current({ silent: true, refresh: false });
     };
-  }, [detailDrawerVisible]);
+  }, []);
 
   return (
     <>
@@ -356,12 +315,16 @@ function Task(props: TaskProps) {
         onClose={handleDetailClose}
         destroyOnHidden
         styles={{
+          section: {
+            overflow: "hidden",
+          },
           header: {
             padding: "14px 18px",
             borderBottom: "1px solid rgba(15, 23, 42, 0.07)",
           },
           body: {
             padding: 0,
+            minHeight: 0,
             // 允许 Vditor 工具栏向上的 tooltip 越过 body 顶部完整显示，不被 Header 区域裁切遮挡
             overflow: "visible",
           },

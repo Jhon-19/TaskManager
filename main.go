@@ -3,15 +3,11 @@ package main
 import (
 	"embed"
 	"log"
-	"sync"
-	"sync/atomic"
-	"time"
 
 	"api/configs"
 	"api/services"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 // Wails uses Go's `embed` package to embed the frontend files into the binary.
@@ -34,36 +30,6 @@ func main() {
 
 	app := &configs.CustomApp{}
 
-	var allowClose atomic.Bool
-	var flushInProgress atomic.Bool
-
-	requestFrontendFlush := func(onReady func()) {
-		if !flushInProgress.CompareAndSwap(false, true) {
-			return
-		}
-
-		var finishOnce sync.Once
-		var off func()
-
-		finish := func() {
-			finishOnce.Do(func() {
-				if off != nil {
-					off()
-				}
-				allowClose.Store(true)
-				onReady()
-			})
-		}
-
-		off = app.App.Event.On("app:before-close-done", func(_ *application.CustomEvent) {
-			finish()
-		})
-
-		app.App.Event.Emit("app:before-close")
-
-		time.AfterFunc(1500*time.Millisecond, finish)
-	}
-
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.
 	// 'Assets' configures the asset server with the 'FS' variable pointing to the frontend files.
@@ -82,18 +48,6 @@ func main() {
 		},
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
-		},
-		ShouldQuit: func() bool {
-			if allowClose.Load() {
-				return true
-			}
-			if _, exists := app.App.Window.GetByName("main"); !exists {
-				return true
-			}
-			requestFrontendFlush(func() {
-				app.App.Quit()
-			})
-			return false
 		},
 	})
 
@@ -115,16 +69,6 @@ func main() {
 		},
 		BackgroundColour: application.NewRGB(6, 7, 15),
 		URL:              "/",
-	})
-
-	mainWindow.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
-		if allowClose.Load() {
-			return
-		}
-		event.Cancel()
-		requestFrontendFlush(func() {
-			mainWindow.Close()
-		})
 	})
 
 	settingOptions := application.WebviewWindowOptions{

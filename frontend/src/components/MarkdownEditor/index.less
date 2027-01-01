@@ -41,10 +41,13 @@
   }
 
   .vditor-toolbar__item {
+    position: relative;
     display: inline-flex;
     align-items: center;
 
-    button {
+    /* 仅作用于工具栏直接图标按钮，避免误伤下拉菜单内的文字按钮 */
+    > button,
+    > .vditor-tooltipped {
       width: 28px;
       height: 28px;
       padding: 0;
@@ -71,7 +74,7 @@
       }
     }
 
-    .vditor-menu--current {
+    > .vditor-menu--current {
       background-color: rgba(37, 99, 235, 0.11);
       color: #2563eb;
 
@@ -79,6 +82,12 @@
         background-color: rgba(37, 99, 235, 0.16);
         color: #1d4ed8;
       }
+    }
+
+    /* 一级下拉菜单位于工具按钮正下方，避免在 inline-flex 下垂直居中遮挡 */
+    > .vditor-hint,
+    > .vditor-panel {
+      top: calc(100% + 4px);
     }
   }
 
@@ -98,15 +107,38 @@
     padding: 4px;
   }
 
-  .vditor-hint button,
+  .vditor-hint {
+    min-width: 120px;
+
+    button {
+      width: 100%;
+      height: auto;
+      padding: 6px 12px;
+      margin: 0;
+      border-radius: 6px;
+      display: block;
+      text-align: left;
+      white-space: nowrap;
+      color: #334155;
+      font-size: 13px;
+      line-height: 1.5;
+      transition: background-color 0.12s ease, color 0.12s ease;
+
+      &:hover,
+      &.vditor-hint--current {
+        background-color: rgba(37, 99, 235, 0.1);
+        color: #1d4ed8;
+      }
+    }
+  }
+
   .vditor-panel--none button {
     border-radius: 6px;
     color: #334155;
     font-size: 13px;
     transition: background-color 0.12s ease, color 0.12s ease;
 
-    &:hover,
-    &.vditor-hint--current {
+    &:hover {
       background-color: rgba(37, 99, 235, 0.1);
       color: #1d4ed8;
     }
@@ -131,12 +163,25 @@
   /* 编辑内容区域 */
   .vditor-content {
     background-color: #ffffff;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .vditor-ir,
+  .vditor-wysiwyg {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
   }
 
   .vditor-ir pre.vditor-reset,
   .vditor-wysiwyg pre.vditor-reset {
+    position: relative;
     background-color: #ffffff !important;
     padding: 18px 22px 36px !important;
+    max-width: 100%;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
     color: #0f172a;
     font-size: 14px;
     line-height: 1.72;
@@ -144,9 +189,17 @@
       "Hiragino Sans GB", sans-serif;
   }
 
+  /* placeholder 绝对定位到首行内容起点，确保与 WebKit contenteditable 光标完全水平对齐 */
   .vditor-ir pre.vditor-reset:empty::before,
   .vditor-wysiwyg pre.vditor-reset:empty::before {
+    position: absolute;
+    top: 18px;
+    left: 22px;
+    right: 22px;
+    font-size: 14px;
+    line-height: 1.72;
     color: #94a3b8;
+    pointer-events: none;
   }
 
   /* Markdown 排版样式与主题对齐 */
@@ -213,6 +266,11 @@
         monospace;
     }
 
+    pre {
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
     pre > code {
       background-color: #f8fafc;
       border: 1px solid rgba(15, 23, 42, 0.07);
@@ -237,6 +295,9 @@
     }
 
     table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
       border-collapse: collapse;
       width: 100%;
       margin: 12px 0;
