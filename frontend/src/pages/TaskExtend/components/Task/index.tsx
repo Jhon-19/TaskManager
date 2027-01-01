@@ -1,9 +1,16 @@
-import { Button, Checkbox, Drawer, Flex, message, Popconfirm } from "antd";
+import { Checkbox, Drawer, message, Popconfirm, Tooltip } from "antd";
 import styles from "./index.module.less";
 import { useTaskExtendContext } from "../../contexts/TaskExtendContext";
 import EditableText from "@/components/EditableText";
 import { TaskExtend } from "../../../../../bindings/api/services";
-import { DeleteOutlined, FileTextOutlined, HolderOutlined } from "@ant-design/icons";
+import { Task as TaskModel } from "../../../../../bindings/api/constants/models";
+import {
+  CheckOutlined,
+  DeleteOutlined,
+  FileTextOutlined,
+  HolderOutlined,
+  LoadingOutlined,
+} from "@ant-design/icons";
 import { useEffect, useRef, useState } from "react";
 import { Events } from "@wailsio/runtime";
 import { useSortable } from "@dnd-kit/react/sortable";
@@ -13,15 +20,35 @@ import { registerBeforeCloseHandler } from "../../../../biz/beforeClose";
 
 const DETAIL_AUTO_SAVE_DELAY_MS = 500;
 
-function Task(props: any) {
-  const { task, taskGroupId, taskIndex, onRefresh, defaultEditing, onCompleteChange } = props;
+interface TaskProps {
+  task: TaskModel;
+  taskGroupId: string;
+  taskIndex: number;
+  onRefresh?: () => void;
+  defaultEditing?: boolean;
+  onCompleteChange?: (checked: boolean) => void;
+}
+
+function Task(props: TaskProps) {
+  const {
+    task,
+    taskGroupId,
+    taskIndex,
+    onRefresh,
+    defaultEditing,
+    onCompleteChange,
+  } = props;
 
   const { selectedDate } = useTaskExtendContext();
 
-  const { title, id, detail } = task || {};
+  const { title, id, detail, isCompleted } = task || {};
+  const hasDetail = Boolean(detail && detail.trim().length > 0);
 
   const [detailDrawerVisible, setDetailDrawerVisible] = useState(false);
-  const [detailValue, setDetailValue] = useState(detail);
+  const [detailValue, setDetailValue] = useState(detail ?? "");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">(
+    "idle"
+  );
 
   // 保存本次打开详情抽屉时的编辑目标与最新快照，避免闭包过期或跨日期误写
   const editTargetRef = useRef<{
@@ -39,10 +66,10 @@ function Task(props: any) {
   const { ref, isDragging } = useSortable({
     id,
     index: taskIndex,
-    disabled: task?.isCompleted,
+    disabled: isCompleted,
   });
 
-  const updateTask = async (key, value) => {
+  const updateTask = async (key: string, value: any) => {
     try {
       await TaskExtend.UpdateTask(selectedDate, taskGroupId, id, {
         [key]: value,
@@ -63,7 +90,7 @@ function Task(props: any) {
       });
   };
 
-  const handleTaskCheckedChange = (e) => {
+  const handleTaskCheckedChange = (e: any) => {
     const checked = e.target.checked;
     // 优先走父级回调（会同时重排并持久化顺序 + 完成态），缺省时回退单字段更新
     if (onCompleteChange) {
@@ -104,6 +131,7 @@ function Task(props: any) {
 
     // 同步更新已提交快照，防止关闭流程中多个事件连续触发重复写盘
     lastSavedDetailRef.current = currentDetail;
+    setSaveState("saving");
     const { date, groupId, taskId } = editTargetRef.current;
     const prevInFlight = inFlightSaveRef.current;
     const runSave = () =>
@@ -116,6 +144,7 @@ function Task(props: any) {
       prevInFlight ? prevInFlight.then(runSave, runSave) : runSave()
     )
       .then(() => {
+        setSaveState("saved");
         if (refresh) {
           hasAutoSavedRef.current = false;
           onRefresh?.();
@@ -128,6 +157,7 @@ function Task(props: any) {
         if (lastSavedDetailRef.current === currentDetail) {
           lastSavedDetailRef.current = prevSavedDetail;
         }
+        setSaveState("idle");
         if (!silent) {
           message.error(err?.message);
         }
@@ -147,6 +177,7 @@ function Task(props: any) {
 
   const scheduleAutoSave = () => {
     clearAutoSaveTimer();
+    setSaveState("saving");
     autoSaveTimerRef.current = window.setTimeout(() => {
       autoSaveTimerRef.current = null;
       void flushDetailSaveRef.current({ silent: true, refresh: false });
@@ -164,6 +195,7 @@ function Task(props: any) {
     lastSavedDetailRef.current = initialDetail;
     hasAutoSavedRef.current = false;
     setDetailValue(initialDetail);
+    setSaveState("idle");
     setDetailDrawerVisible(true);
   };
 
@@ -226,55 +258,108 @@ function Task(props: any) {
 
   return (
     <>
-      <Flex
-        gap={8}
+      <div
         ref={ref as any}
-        className={classNames(styles.task, { [styles.dragging]: isDragging })}
+        className={classNames(styles.task, {
+          [styles.completed]: isCompleted,
+          [styles.dragging]: isDragging,
+        })}
       >
         <HolderOutlined
           className={classNames(styles.dragHandle, {
-            [styles.dragHandleDisabled]: task?.isCompleted,
+            [styles.dragHandleDisabled]: isCompleted,
           })}
         />
         <Checkbox
-          checked={task?.isCompleted}
+          className={styles.checkbox}
+          checked={isCompleted}
           onChange={handleTaskCheckedChange}
         />
-        <Flex className={styles.editableTextWrapper}>
+        <div className={styles.titleWrapper}>
           <EditableText
+            className={classNames(styles.taskTitle, {
+              [styles.taskTitleCompleted]: isCompleted,
+            })}
             value={title}
+            placeholder="输入任务标题..."
             defaultEditing={defaultEditing}
             onChange={(newValue) => {
               updateTask("title", newValue);
             }}
           />
-          <Button
-            icon={<FileTextOutlined />}
-            type="text"
-            onClick={handleOpenDetail}
-          />
-        </Flex>
-        <Popconfirm
-          title="确认删除该任务？"
-          okText="删除"
-          cancelText="取消"
-          okButtonProps={{ danger: true }}
-          onConfirm={deleteTask}
-        >
-          <Button
-            danger
-            type="text"
-            icon={<DeleteOutlined />}
-          />
-        </Popconfirm>
-      </Flex>
+        </div>
+        <div className={styles.rowActions}>
+          <Tooltip title={hasDetail ? "查看或编辑详情" : "添加详情备注"} placement="top">
+            <button
+              type="button"
+              className={classNames(styles.actionBtn, {
+                [styles.hasDetailBtn]: hasDetail,
+                [styles.hoverRevealBtn]: !hasDetail,
+              })}
+              onClick={handleOpenDetail}
+              aria-label="任务详情"
+            >
+              <FileTextOutlined />
+            </button>
+          </Tooltip>
+          <Popconfirm
+            title="确认删除该任务？"
+            okText="删除"
+            cancelText="取消"
+            okButtonProps={{ danger: true }}
+            onConfirm={deleteTask}
+          >
+            <Tooltip title="删除任务" placement="top">
+              <button
+                type="button"
+                className={classNames(
+                  styles.actionBtn,
+                  styles.dangerBtn,
+                  styles.hoverRevealBtn
+                )}
+                aria-label="删除任务"
+              >
+                <DeleteOutlined />
+              </button>
+            </Tooltip>
+          </Popconfirm>
+        </div>
+      </div>
+
       <Drawer
-        title="任务详情"
-        size={520}
+        title={
+          <div className={styles.drawerTitleRow}>
+            <span className={styles.drawerTitleText} title={title || "任务详情"}>
+              {title || "任务详情"}
+            </span>
+            {saveState !== "idle" && (
+              <span
+                className={classNames(styles.saveStatus, {
+                  [styles.saveStatusSaved]: saveState === "saved",
+                })}
+              >
+                {saveState === "saving" ? (
+                  <>
+                    <LoadingOutlined /> 保存中
+                  </>
+                ) : (
+                  <>
+                    <CheckOutlined /> 已自动保存
+                  </>
+                )}
+              </span>
+            )}
+          </div>
+        }
+        size={560}
         open={detailDrawerVisible}
         onClose={handleDetailClose}
         destroyOnHidden
         styles={{
+          header: {
+            padding: "14px 18px",
+            borderBottom: "1px solid rgba(15, 23, 42, 0.07)",
+          },
           body: {
             padding: 0,
             // 允许 Vditor 工具栏向上的 tooltip 越过 body 顶部完整显示，不被 Header 区域裁切遮挡

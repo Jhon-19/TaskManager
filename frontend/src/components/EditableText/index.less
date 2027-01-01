@@ -1,13 +1,39 @@
 .editable-text {
+  min-width: 0;
+  display: flex;
+  align-items: center;
 }
 
 .editable-text-input {
   flex: 1;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.45;
+  padding: 2px 8px;
+  border-radius: 6px;
 }
 
 .editable-text-value {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  cursor: pointer;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border-radius: 6px;
+  line-height: 1.45;
+  word-break: break-word;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.editable-text-clickable {
+  cursor: text;
+
+  &:hover {
+    background-color: rgba(15, 23, 42, 0.045);
+  }
+}
+
+.editable-text-empty {
+  color: #94a3b8;
 }

@@ -1,24 +1,35 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState } from "react";
 
-const TaskExtendContext = createContext<any>({});
+interface TaskExtendContextValue {
+  selectedDate: string;
+  setSelectedDate: React.Dispatch<React.SetStateAction<string>>;
+}
 
-export const TaskExtendProvider = (props: any) => {
+const TaskExtendContext = createContext<TaskExtendContextValue | null>(null);
+
+export const TaskExtendProvider = (props: { children: React.ReactNode }) => {
   const { children } = props;
 
-  const [selectedDate, setSelectedDate] = useState<string>('');
+  const [selectedDate, setSelectedDate] = useState<string>("");
 
   const value = {
     selectedDate,
     setSelectedDate,
-  }
+  };
 
-  return <TaskExtendContext.Provider value={value}>{children}</TaskExtendContext.Provider>;
+  return (
+    <TaskExtendContext.Provider value={value}>
+      {children}
+    </TaskExtendContext.Provider>
+  );
 };
 
 export const useTaskExtendContext = () => {
   const context = useContext(TaskExtendContext);
   if (!context) {
-    throw new Error('useTaskExtendContext must be used within a TaskExtendProvider');
+    throw new Error(
+      "useTaskExtendContext must be used within a TaskExtendProvider"
+    );
   }
   return context;
 };

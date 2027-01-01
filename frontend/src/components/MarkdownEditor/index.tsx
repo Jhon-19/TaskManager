@@ -22,6 +22,7 @@ function MarkdownEditor(props: any) {
       },
       mode: "ir",
       height: "100%",
+      placeholder: "记录任务详情、想法或粘贴图片...",
       image: {
         // 内置预览层 z-index 低于 antd Drawer，改用 antd Image 预览
         preview: (img: Element) => {

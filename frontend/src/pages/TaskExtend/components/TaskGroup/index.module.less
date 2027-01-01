@@ -1,64 +1,236 @@
+.taskGroup {
+  background-color: #ffffff;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 10px 14px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 
-.taskGroup	{
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 4px 12px rgba(15,23,42,.08);
+  &:hover {
+    border-color: rgba(15, 23, 42, 0.13);
+
+    .dragHandle {
+      opacity: 0.55;
+    }
+
+    .groupActions {
+      opacity: 1;
+    }
+  }
 }
 
-.taskGroupName {
-  margin-bottom: 12px;
-  font-size: 16px;
+.groupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
 }
 
-.taskGroupNameCollapsed {
+.groupHeaderCollapsed {
   margin-bottom: 0;
 }
 
-.collapseButton {
-  color: #64748B;
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dragHandle {
+  cursor: grab;
+  color: #94a3b8;
+  font-size: 14px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    opacity: 1 !important;
+    color: #475569;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.dragHandlePlaceholder {
+  width: 14px;
   flex-shrink: 0;
 }
 
+.collapseButton {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+
+  &:hover {
+    background-color: rgba(15, 23, 42, 0.055);
+    color: #0f172a;
+  }
+}
+
 .collapseIcon {
-  font-size: 12px;
-  transition: transform 0.2s ease;
+  font-size: 10px;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .collapseIconExpanded {
   transform: rotate(90deg);
 }
 
+.groupName {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .taskCount {
-  font-size: 12px;
-  color: #64748B;
-  background-color: #F1F5F9;
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #64748b;
+  background-color: #f1f5f9;
   padding: 2px 8px;
-  border-radius: 10px;
-  flex-shrink: 0;
+  border-radius: 999px;
+  line-height: 1.4;
 }
 
-.addTaskButton	{
-  margin-top: 12px
-}
-.editableText	{
-  flex: 1
+.taskCountDone {
+  color: #059669;
+  background-color: rgba(16, 185, 129, 0.12);
 }
 
-.dragHandle	{
-  cursor: grab;
-  color: #94A3B8;
-  font-size: 16px;
-  flex-shrink: 0;
-  &:hover	{
-    color: #475569;
+.groupActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.headerActionBtn {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+
+  &:hover {
+    background-color: rgba(15, 23, 42, 0.06);
+    color: #0f172a;
   }
-  &:active	{
-    cursor: grabbing;
+
+  &:active {
+    transform: scale(0.94);
   }
 }
 
-.dragging	{
-  opacity: 0.5;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+.headerActionDanger {
+  &:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+  }
+}
+
+.groupBody {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(15, 23, 42, 0.05);
+}
+
+.taskList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.completedDivider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 8px 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #94a3b8;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: rgba(15, 23, 42, 0.06);
+  }
+}
+
+.allDoneHint {
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.addTaskRow {
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 13px;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+
+  &:hover {
+    background-color: #f8fafc;
+    color: #2563eb;
+  }
+
+  &:active {
+    background-color: #f1f5f9;
+  }
+}
+
+.addTaskIcon {
+  font-size: 12px;
+}
+
+.dragging {
+  opacity: 0.65;
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(37, 99, 235, 0.25);
 }

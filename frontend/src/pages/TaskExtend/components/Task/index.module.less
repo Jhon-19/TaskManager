@@ -1,43 +1,162 @@
 .task {
-  padding: 4px 0;
-}
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  transition: background-color 0.14s ease, opacity 0.18s ease;
 
-.editableTextWrapper {
-  flex: 1;
-  cursor: pointer;
+  &:hover {
+    background-color: #f8fafc;
 
-  :global {
-    .editable-text {
-      flex: 1;
+    .dragHandle:not(.dragHandleDisabled) {
+      opacity: 0.55;
+    }
+
+    .hoverRevealBtn {
+      opacity: 1;
     }
   }
 }
 
+.completed {
+  opacity: 0.72;
+}
+
 .dragHandle {
   cursor: grab;
-  color: #94A3B8;
+  color: #94a3b8;
+  font-size: 13px;
   flex-shrink: 0;
-  align-self: center;
+  opacity: 0;
+  transition: opacity 0.14s ease, color 0.14s ease;
+
   &:hover {
+    opacity: 1 !important;
     color: #475569;
   }
+
   &:active {
     cursor: grabbing;
   }
 }
 
 .dragHandleDisabled {
-  cursor: not-allowed;
+  opacity: 0 !important;
+  cursor: default;
+  pointer-events: none;
+}
+
+.checkbox {
+  flex-shrink: 0;
+}
+
+.titleWrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.taskTitle {
+  font-size: 13.5px;
+  color: #0f172a;
+}
+
+.taskTitleCompleted {
+  color: #94a3b8;
+  text-decoration: line-through;
+  text-decoration-color: rgba(148, 163, 184, 0.75);
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.actionBtn {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease, transform 0.1s ease;
+
   &:hover {
-    color: #94A3B8;
+    background-color: rgba(15, 23, 42, 0.06);
+    color: #0f172a;
   }
+
   &:active {
-    cursor: not-allowed;
+    transform: scale(0.94);
+  }
+}
+
+.hasDetailBtn {
+  color: #2563eb;
+  background-color: rgba(37, 99, 235, 0.08);
+
+  &:hover {
+    background-color: rgba(37, 99, 235, 0.15);
+    color: #1d4ed8;
+  }
+}
+
+.hoverRevealBtn {
+  opacity: 0;
+}
+
+.dangerBtn {
+  &:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
   }
 }
 
 .dragging {
-  opacity: 0.5;
+  opacity: 0.55;
+  background-color: #f1f5f9;
+}
+
+.drawerTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.drawerTitleText {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saveStatus {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #64748b;
+  background-color: #f8fafc;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.saveStatusSaved {
+  color: #059669;
+  background-color: rgba(16, 185, 129, 0.1);
 }
 
 .detailEditor:global(.vditor) {

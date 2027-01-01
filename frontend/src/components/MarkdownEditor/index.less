@@ -1,1 +1,291 @@
 @import "vditor/dist/index.css";
+
+.markdown-editor.vditor {
+  --border-color: rgba(15, 23, 42, 0.08);
+  --panel-background-color: #ffffff;
+  --panel-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.14),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
+  --toolbar-background-color: #f8fafc;
+  --toolbar-icon-color: #64748b;
+  --toolbar-icon-hover-color: #2563eb;
+  --toolbar-height: 38px;
+  --toolbar-divider-margin-top: 10px;
+  --textarea-background-color: #ffffff;
+  --textarea-text-color: #0f172a;
+  --heading-border-color: rgba(15, 23, 42, 0.08);
+  --blockquote-color: #64748b;
+  --second-color: rgba(100, 116, 139, 0.72);
+  --ir-heading-color: #2563eb;
+  --ir-title-color: #94a3b8;
+  --ir-bi-color: #1d4ed8;
+  --ir-link-color: #2563eb;
+  --ir-bracket-color: #94a3b8;
+  --ir-paren-color: #64748b;
+
+  border: none;
+  border-radius: 0;
+  background-color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "PingFang SC", "Hiragino Sans GB", sans-serif;
+
+  /* 顶部工具栏 */
+  .vditor-toolbar {
+    padding: 4px 12px !important;
+    background-color: var(--toolbar-background-color);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 2px;
+  }
+
+  .vditor-toolbar__item {
+    display: inline-flex;
+    align-items: center;
+
+    button {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      margin: 0 1px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--toolbar-icon-color);
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+
+      &:hover {
+        background-color: rgba(15, 23, 42, 0.055);
+        color: #0f172a;
+      }
+
+      &:active {
+        transform: scale(0.94);
+      }
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+
+    .vditor-menu--current {
+      background-color: rgba(37, 99, 235, 0.11);
+      color: #2563eb;
+
+      &:hover {
+        background-color: rgba(37, 99, 235, 0.16);
+        color: #1d4ed8;
+      }
+    }
+  }
+
+  .vditor-toolbar__divider {
+    height: 14px;
+    margin: 0 6px;
+    border-left: 1px solid rgba(15, 23, 42, 0.1);
+  }
+
+  /* 工具栏下拉菜单与浮层 */
+  .vditor-hint,
+  .vditor-panel {
+    border: none;
+    border-radius: 10px;
+    background-color: #ffffff;
+    box-shadow: var(--panel-shadow);
+    padding: 4px;
+  }
+
+  .vditor-hint button,
+  .vditor-panel--none button {
+    border-radius: 6px;
+    color: #334155;
+    font-size: 13px;
+    transition: background-color 0.12s ease, color 0.12s ease;
+
+    &:hover,
+    &.vditor-hint--current {
+      background-color: rgba(37, 99, 235, 0.1);
+      color: #1d4ed8;
+    }
+  }
+
+  /* Tooltip 样式统一 */
+  .vditor-tooltipped::after {
+    border-radius: 6px;
+    background-color: rgba(15, 23, 42, 0.9);
+    color: #f8fafc;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 8px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  }
+
+  .vditor-tooltipped::before {
+    border-top-color: rgba(15, 23, 42, 0.9);
+    border-bottom-color: rgba(15, 23, 42, 0.9);
+  }
+
+  /* 编辑内容区域 */
+  .vditor-content {
+    background-color: #ffffff;
+  }
+
+  .vditor-ir pre.vditor-reset,
+  .vditor-wysiwyg pre.vditor-reset {
+    background-color: #ffffff !important;
+    padding: 18px 22px 36px !important;
+    color: #0f172a;
+    font-size: 14px;
+    line-height: 1.72;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+      "Hiragino Sans GB", sans-serif;
+  }
+
+  .vditor-ir pre.vditor-reset:empty::before,
+  .vditor-wysiwyg pre.vditor-reset:empty::before {
+    color: #94a3b8;
+  }
+
+  /* Markdown 排版样式与主题对齐 */
+  .vditor-reset {
+    color: #0f172a;
+    font-size: 14px;
+    line-height: 1.72;
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      color: #0f172a;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-top: 1.25em;
+      margin-bottom: 0.55em;
+    }
+
+    h1 {
+      font-size: 1.45em;
+      padding-bottom: 0.3em;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    h2 {
+      font-size: 1.25em;
+      padding-bottom: 0.25em;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    h3 {
+      font-size: 1.1em;
+    }
+
+    a {
+      color: #2563eb;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+        color: #1d4ed8;
+      }
+    }
+
+    blockquote {
+      margin: 0.9em 0;
+      padding: 8px 14px;
+      color: #475569;
+      background-color: #f8fafc;
+      border-left: 3px solid rgba(37, 99, 235, 0.45);
+      border-radius: 0 8px 8px 0;
+    }
+
+    code:not(.hljs):not(.highlight-chroma) {
+      background-color: #f1f5f9;
+      color: #1d4ed8;
+      padding: 0.15em 0.42em;
+      border-radius: 5px;
+      font-size: 0.88em;
+      font-family: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Monaco,
+        monospace;
+    }
+
+    pre > code {
+      background-color: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      font-family: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Monaco,
+        monospace;
+    }
+
+    hr {
+      height: 1px;
+      border: none;
+      background-color: rgba(15, 23, 42, 0.08);
+      margin: 18px 0;
+    }
+
+    input[type="checkbox"] {
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 12px 0;
+
+      th,
+      td {
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        padding: 7px 12px;
+      }
+
+      th {
+        background-color: #f8fafc;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      tr:nth-child(2n) {
+        background-color: rgba(248, 250, 252, 0.5);
+      }
+    }
+
+    img {
+      border-radius: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      max-width: 100%;
+    }
+  }
+
+  /* IR 源码标记柔化，减少编辑时的视觉割裂 */
+  .vditor-ir__marker {
+    color: #94a3b8;
+  }
+
+  .vditor-ir__node--expand .vditor-ir__marker--heading {
+    color: #2563eb;
+  }
+
+  .vditor-ir__link {
+    color: #2563eb;
+  }
+
+  /* 文本选中高亮与主题色一致 */
+  .vditor-reset ::selection {
+    background-color: rgba(37, 99, 235, 0.16);
+  }
+}
+
+/* 全屏模式层级与背景 */
+.markdown-editor.vditor--fullscreen {
+  z-index: 1200;
+  background-color: #ffffff;
+}

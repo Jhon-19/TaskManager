@@ -1,21 +1,124 @@
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.monthGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .groupTitle {
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  padding: 2px 8px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.itemList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .groupItem {
-  padding: 8px 12px;
-  background-color: #ffffff;
+  width: 100%;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 7px;
   cursor: pointer;
-  border-radius: 4px;
+  color: #334155;
+  font-size: 13px;
+  font-family: inherit;
+  text-align: left;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
 
   &:hover {
-    background: #DBEAFE;
-    color: #2563EB;
+    background-color: rgba(15, 23, 42, 0.05);
+    color: #0f172a;
+  }
+
+  &:active {
+    transform: scale(0.985);
   }
 
   &.selected {
-    background: #DBEAFE;
-    color: #2563EB;
+    background-color: rgba(37, 99, 235, 0.12);
+    color: #1d4ed8;
+    font-weight: 600;
+
+    .weekday {
+      color: rgba(29, 78, 216, 0.72);
+    }
   }
+}
+
+.dayMain {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dayNum {
+  font-size: 13.5px;
+  letter-spacing: -0.01em;
+}
+
+.weekday {
+  font-size: 12px;
+  font-weight: 400;
+  color: #94a3b8;
+  transition: color 0.14s ease;
+}
+
+.relativeTag {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.06);
+  color: #64748b;
+}
+
+.todayTag {
+  background-color: rgba(37, 99, 235, 0.14);
+  color: #2563eb;
+}
+
+.emptyNav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 12px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.emptyIcon {
+  font-size: 24px;
+  margin-bottom: 8px;
+  opacity: 0.6;
+}
+
+.emptyText {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.emptySubText {
+  font-size: 12px;
+  margin-top: 2px;
+  color: #94a3b8;
 }

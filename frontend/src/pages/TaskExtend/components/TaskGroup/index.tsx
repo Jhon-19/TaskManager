@@ -1,8 +1,17 @@
-import { Button, Flex, message, Popconfirm } from "antd";
+import { message, Popconfirm, Tooltip } from "antd";
 import { useEffect, useState } from "react";
 import styles from "./index.module.less";
-import { DeleteFilled, HolderOutlined, PlusSquareOutlined, RightOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  HolderOutlined,
+  PlusOutlined,
+  RightOutlined,
+} from "@ant-design/icons";
 import { TaskExtend } from "../../../../../bindings/api/services";
+import {
+  Task as TaskModel,
+  TaskGroup as TaskGroupModel,
+} from "../../../../../bindings/api/constants/models";
 import { useTaskExtendContext } from "../../contexts/TaskExtendContext";
 import Task from "../Task";
 import EditableText from "@/components/EditableText";
@@ -11,8 +20,22 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { produce } from "immer";
 import classNames from "classnames";
 
-function TaskGroup(props: any) {
-  const { taskGroup, groupIndex, onRefresh, defaultEditing } = props;
+interface TaskGroupProps {
+  taskGroup: TaskGroupModel;
+  groupIndex: number;
+  onRefresh?: () => void;
+  defaultEditing?: boolean;
+  hideCompleted?: boolean;
+}
+
+function TaskGroup(props: TaskGroupProps) {
+  const {
+    taskGroup,
+    groupIndex,
+    onRefresh,
+    defaultEditing,
+    hideCompleted = false,
+  } = props;
 
   const { selectedDate } = useTaskExtendContext();
 
@@ -36,7 +59,7 @@ function TaskGroup(props: any) {
   });
 
   // 维护本地任务列表以支持乐观更新
-  const [tasks, setTasks] = useState<any[]>([]);
+  const [tasks, setTasks] = useState<TaskModel[]>([]);
   useEffect(() => {
     // 稳定分区：未完成在前、已完成在后，形成连续的“已完成区域”
     setTasks(
@@ -49,6 +72,7 @@ function TaskGroup(props: any) {
   }, [propTasks]);
 
   const handleAddTask = () => {
+    setCollapsed(false);
     TaskExtend.AddTask(selectedDate, id)
       .then((newId: string) => {
         setNewTaskId(newId);
@@ -155,79 +179,112 @@ function TaskGroup(props: any) {
   };
 
   const completedCount = tasks.filter((t) => t.isCompleted).length;
+  const activeCount = tasks.length - completedCount;
+  const allCompleted = tasks.length > 0 && completedCount === tasks.length;
+  const visibleTasks = hideCompleted
+    ? tasks.filter((t) => !t.isCompleted)
+    : tasks;
+  const firstCompletedIndex = visibleTasks.findIndex((t) => t.isCompleted);
 
   return (
-    <div
+    <section
       ref={groupRef as any}
       className={classNames(styles.taskGroup, { [styles.dragging]: isDragging })}
     >
-      <Flex
-        gap={8}
-        align="center"
-        justify="space-between"
-        className={classNames(styles.taskGroupName, {
-          [styles.taskGroupNameCollapsed]: collapsed,
+      <div
+        className={classNames(styles.groupHeader, {
+          [styles.groupHeaderCollapsed]: collapsed,
         })}
       >
-        <Flex gap={4} align="center" className={styles.editableText}>
-          {!isDefaultGroup && (
+        <div className={styles.headerLeft}>
+          {!isDefaultGroup ? (
             <HolderOutlined className={styles.dragHandle} />
+          ) : (
+            <span className={styles.dragHandlePlaceholder} />
           )}
-          <Button
-            type="text"
-            size="small"
+          <button
+            type="button"
             className={styles.collapseButton}
             aria-expanded={!collapsed}
             aria-label={collapsed ? "展开任务组" : "折叠任务组"}
             title={collapsed ? "展开任务组" : "折叠任务组"}
-            icon={
-              <RightOutlined
-                className={classNames(styles.collapseIcon, {
-                  [styles.collapseIconExpanded]: !collapsed,
-                })}
-              />
-            }
             onClick={handleToggleCollapse}
-          />
+          >
+            <RightOutlined
+              className={classNames(styles.collapseIcon, {
+                [styles.collapseIconExpanded]: !collapsed,
+              })}
+            />
+          </button>
           <EditableText
+            className={styles.groupName}
             value={name}
             onChange={handleUpdateTaskGroup}
             editable={!isDefaultGroup}
             defaultEditing={defaultEditing}
           />
-        </Flex>
-        <Flex gap={4} align="center">
-          {collapsed && (
-            <span className={styles.taskCount}>
+        </div>
+
+        <div className={styles.headerRight}>
+          {tasks.length > 0 && (
+            <span
+              className={classNames(styles.taskCount, {
+                [styles.taskCountDone]: allCompleted,
+              })}
+            >
               {completedCount}/{tasks.length}
             </span>
           )}
-          {!isDefaultGroup && (
-            <Popconfirm
-              title="确认删除该分组？"
-              description="分组下的所有任务也将一并删除"
-              okText="删除"
-              cancelText="取消"
-              okButtonProps={{ danger: true }}
-              onConfirm={handleDeleteTaskGroup}
-            >
-              <Button
-                danger
-                type="text"
-                icon={<DeleteFilled />}
-              />
-            </Popconfirm>
-          )}
-        </Flex>
-      </Flex>
+          <div className={styles.groupActions}>
+            <Tooltip title="新增任务" placement="top">
+              <button
+                type="button"
+                className={styles.headerActionBtn}
+                onClick={handleAddTask}
+                aria-label="新增任务"
+              >
+                <PlusOutlined />
+              </button>
+            </Tooltip>
+            {!isDefaultGroup && (
+              <Popconfirm
+                title="确认删除该分组？"
+                description="分组下的所有任务也将一并删除"
+                okText="删除"
+                cancelText="取消"
+                okButtonProps={{ danger: true }}
+                onConfirm={handleDeleteTaskGroup}
+              >
+                <Tooltip title="删除分组" placement="top">
+                  <button
+                    type="button"
+                    className={classNames(
+                      styles.headerActionBtn,
+                      styles.headerActionDanger
+                    )}
+                    aria-label="删除分组"
+                  >
+                    <DeleteOutlined />
+                  </button>
+                </Tooltip>
+              </Popconfirm>
+            )}
+          </div>
+        </div>
+      </div>
+
       {!collapsed && (
-        <>
+        <div className={styles.groupBody}>
           <DragDropProvider onDragEnd={handleTaskDragEnd}>
-            <Flex vertical={true} gap={8}>
-              {Array.isArray(tasks) &&
-                tasks.map((task: any, index: number) => (
+            <div className={styles.taskList}>
+              {visibleTasks.map((task, index) => (
+                <div key={task.id}>
+                  {index === firstCompletedIndex && activeCount > 0 && (
+                    <div className={styles.completedDivider}>
+                      <span>已完成 · {completedCount}</span>
+                    </div>
+                  )}
                   <Task
-                    key={task.id}
                     task={task}
                     taskGroupId={id}
                     taskIndex={index}
@@ -237,19 +294,28 @@ function TaskGroup(props: any) {
                       handleTaskCompleteChange(task.id, checked)
                     }
                   />
-                ))}
-            </Flex>
+                </div>
+              ))}
+            </div>
           </DragDropProvider>
-          <Button
-            className={styles.addTaskButton}
-            icon={<PlusSquareOutlined />}
+
+          {visibleTasks.length === 0 && hideCompleted && completedCount > 0 && (
+            <div className={styles.allDoneHint}>
+              全部 {completedCount} 项任务已完成
+            </div>
+          )}
+
+          <button
+            type="button"
+            className={styles.addTaskRow}
             onClick={handleAddTask}
           >
-            新增任务
-          </Button>
-        </>
+            <PlusOutlined className={styles.addTaskIcon} />
+            <span>新增任务</span>
+          </button>
+        </div>
       )}
-    </div>
+    </section>
   );
 }
 

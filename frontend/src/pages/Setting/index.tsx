@@ -1,13 +1,17 @@
 import ConfigForm from "./components/ConfigForm";
 import styles from "./index.module.less";
 
-function Setting(props: any) {
-  const {} = props;
-
+function Setting() {
   return (
     <div className={styles.settingPage}>
-      <div className={styles.settingTitle}>设置</div>
-      <ConfigForm />
+      <header className={styles.titleBar}>
+        <span className={styles.titleText}>偏好设置</span>
+      </header>
+      <div className={styles.contentScroll}>
+        <div className={styles.contentInner}>
+          <ConfigForm />
+        </div>
+      </div>
     </div>
   );
 }
